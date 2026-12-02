@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-02T05:56:35.036270Z",
+  "_captured_run_id": "r_817b4a107b9d4524b534c6432a750e9d",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TOTO.AUTO_MPG_1 has 40 observations and 5 variables.",
+    "NOTE: The data set TOTO.AUTO_MPG_2 has 40 observations and 6 variables.",
+    "NOTE: The data set TOTO.AUTO_MPG_3 has 40 observations and 10 variables.",
+    "NOTE: The data set TOTO.AUTO_MPG_A_PREDIRE has 6 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

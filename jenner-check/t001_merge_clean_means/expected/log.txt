@@ -1,0 +1,210 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* LIBNAME from the original, pointed at a scratch folder */
+4          LIBNAME TOTO ".";
+NOTE: Library TOTO assigned path=..
+5          /* sample rows of the Excel sheets, replacing the PROC IMPORT steps */
+6          data toto.auto_mpg_1;
+7           infile datalines dsd truncover;
+8           input Identifiant mpg cylindres deplacement puissance;
+9           datalines;
+50         ;
+51         run;
+NOTE: DATA TOTO.AUTO_MPG_1
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set TOTO.AUTO_MPG_1 has 40 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+52
+53         data toto.auto_mpg_2;
+54          infile datalines dsd truncover;
+55          input Identifiant poids acceleration annee_du_modele origine :$6. nom_de_la_voiture :$40.;
+56          datalines;
+97         ;
+98         run;
+NOTE: DATA TOTO.AUTO_MPG_2
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set TOTO.AUTO_MPG_2 has 40 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99
+100        data toto.auto_mpg_3;
+101         infile datalines dsd truncover;
+102         input Identifiant mpg cylindres deplacement puissance poids acceleration annee_du_modele origine :$6. nom_de_la_voiture :$40.;
+103         datalines;
+144        ;
+145        run;
+NOTE: DATA TOTO.AUTO_MPG_3
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set TOTO.AUTO_MPG_3 has 40 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+146
+147        data toto.auto_mpg_a_predire;
+148         infile datalines dsd truncover;
+149         input Identifiant mpg cylindres deplacement puissance poids acceleration annee_du_modele origine :$6. nom_de_la_voiture :$40.;
+150         datalines;
+157        ;
+158        run;
+NOTE: DATA TOTO.AUTO_MPG_A_PREDIRE
+
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set TOTO.AUTO_MPG_A_PREDIRE has 6 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+159
+160        /*concatenation entre auto-mpg-1 et auto-mpg-2 */
+161        proc sort data=TOTO.auto_mpg_1;
+162        by Identifiant;
+163        run;
+NOTE: PROC SORT data=TOTO.AUTO_MPG_1
+
+NOTE: There were 40 observations read from the data set TOTO.AUTO_MPG_1.
+NOTE: The data set TOTO.AUTO_MPG_1 has 40 observations and 5 variables.
+NOTE: PROC SORT statement used.
+164
+165        proc sort data=TOTO.auto_mpg_2;
+166        by Identifiant;
+167        run;
+NOTE: PROC SORT data=TOTO.AUTO_MPG_2
+
+NOTE: There were 40 observations read from the data set TOTO.AUTO_MPG_2.
+NOTE: The data set TOTO.AUTO_MPG_2 has 40 observations and 6 variables.
+NOTE: PROC SORT statement used.
+168
+169        data TOTO.Auto_mpg_1_2;
+170        merge TOTO.auto_mpg_1 TOTO.auto_mpg_2;
+171        by Identifiant;
+172         run;
+NOTE: DATA TOTO.AUTO_MPG_1_2
+
+
+NOTE: There were 40 observations read from the data set TOTO.AUTO_MPG_1.
+NOTE: There were 40 observations read from the data set TOTO.AUTO_MPG_2.
+NOTE: The data set TOTO.AUTO_MPG_1_2 has 40 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+173
+174        /*concatenation entre auto-mpg-1-2 et auto-mpg-3 */
+175        data TOTO.auto_mpg;
+176        set TOTO.Auto_mpg_1_2 TOTO.auto_mpg_3;
+177        run;
+NOTE: DATA TOTO.AUTO_MPG
+
+
+NOTE: There were 40 observations read from the data set TOTO.AUTO_MPG_1_2.
+NOTE: There were 40 observations read from the data set TOTO.AUTO_MPG_3.
+NOTE: The data set TOTO.AUTO_MPG has 80 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+178        /* l'ajout d'une nouvelle variable qui calcule l'age de chaque voiture */
+179        data TOTO.auto_mpg;
+180        set TOTO.auto_mpg;
+181        age=1983-annee_du_modele;
+182        drop annee_du_modele;
+183        run;
+NOTE: DATA TOTO.AUTO_MPG
+
+
+NOTE: There were 80 observations read from the data set TOTO.AUTO_MPG.
+NOTE: The data set TOTO.AUTO_MPG has 80 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+184
+185        /* on determine les statistique discriptive du jeu de donnees */
+186        proc means data=TOTO.auto_mpg N NMISS MIN MAX RANGE MEAN MEDIAN STD;
+187        var Poids puissance acceleration age mpg ;
+188        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+189        /* on voit ici qui y'a trop de valeurs manquantes */
+190
+191        /* on determine les statistique discriptive du jeu de donnees pour chaque origine */
+192        proc means data=TOTO.auto_mpg N NMISS MIN MAX RANGE MEAN MEDIAN STD;
+193        var Poids puissance acceleration age;
+194        class origine;
+195        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+196        /* on observe que y'a des valeurs manquantes pour chaque origine */
+197
+198
+199        /* creer le fichier TOTO.auto_mpg_clean qui contient le modele sans valeurs manquantes*/
+200
+201        data TOTO.auto_mpg_clean;
+202        set TOTO.auto_mpg;
+203        /* pour USA*/
+204        if acceleration=. and origine='USA' then acceleration=15;
+205        if puissance=. and origine='USA' then puissance=105;
+206        if Poids=. and origine='USA' then Poids=3372.50;
+207        /* pour EUROPE*/
+208        if acceleration=. and origine='Europe' then acceleration=15;
+209        /* pour ASIE*/
+210        if acceleration=. and origine='Asie' then acceleration=16.40;
+211        run;
+NOTE: DATA TOTO.AUTO_MPG_CLEAN
+
+
+NOTE: There were 80 observations read from the data set TOTO.AUTO_MPG.
+NOTE: The data set TOTO.AUTO_MPG_CLEAN has 80 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+212        /******verifier s'il ya encore des valeur manquantes */
+213        /*******************************/
+214        proc means data=TOTO.auto_mpg_clean N NMISS MIN MAX RANGE MEAN MEDIAN STD;
+215        var Poids puissance acceleration age mpg ;
+216        class origine;
+217        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+218        /*****************************************************/
+219        /*fichier 2 ajout des variables usa et europe et asie*/
+220        data TOTO.auto_mpg_clean2;
+221        set TOTO.auto_mpg_clean;
+222        if origine='USA' then USA=1;
+223        else USA=0;
+224        if origine='Europe' then EUROPE=1;
+225        else EUROPE=0;
+226        if origine='Asie' then Asie=1;
+227        else Asie=0;
+228        run;
+NOTE: DATA TOTO.AUTO_MPG_CLEAN2
+
+
+NOTE: There were 80 observations read from the data set TOTO.AUTO_MPG_CLEAN.
+NOTE: The data set TOTO.AUTO_MPG_CLEAN2 has 80 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+229        proc print data=TOTO.auto_mpg_clean2;
+230        run;
+NOTE: PROC PRINT data=TOTO.AUTO_MPG_CLEAN2
+
+NOTE: PROC PRINT completed: 80 observations printed, 13 variables
+
+NOTE: There were 80 observations read from the data set TOTO.AUTO_MPG_CLEAN2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+231        proc means data=TOTO.auto_mpg_clean2 N NMISS MIN MAX RANGE MEAN MEDIAN STD;
+232        var Poids puissance acceleration age mpg ;
+233        class origine;
+234        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.

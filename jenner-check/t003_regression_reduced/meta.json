@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_regression_reduced",
+  "source_file": "Projet_final.sas",
+  "source_blob_sha": "5a4f4baa6e6301563ba344e2bf603ad9fafcdb9c",
+  "source_commit": "70b4fa23fd161b012ee054f8525a3c5c04165b1e",
+  "notes": "Reduced PROC REG model (mpg=poids USA age) on the cleaned sample; same sample rows"
+}
