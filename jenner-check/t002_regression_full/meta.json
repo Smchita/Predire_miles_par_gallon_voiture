@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_regression_full",
+  "source_file": "Projet_final.sas",
+  "source_blob_sha": "5a4f4baa6e6301563ba344e2bf603ad9fafcdb9c",
+  "source_commit": "70b4fa23fd161b012ee054f8525a3c5c04165b1e",
+  "notes": "Full PROC REG model (mpg on poids, puissance, origin dummies, cylindres, deplacement, age); same sample rows, upstream steps unchanged"
+}
